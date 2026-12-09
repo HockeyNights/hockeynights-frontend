@@ -140,8 +140,11 @@ export async function updateNotificationPreferences(
 export async function updatePrivacySettings(
   settings: Partial<PrivacySettings>,
 ): Promise<ProfileSettings> {
+  // Время согласия ставит сервер. С этим полем в теле он отвечает 400
+  const patch = {...settings}
+  delete patch.personalDataConsentAt
   try {
-    return await apiRequest<ProfileSettings>('/profile/privacy', {method: 'PATCH', body: settings})
+    return await apiRequest<ProfileSettings>('/profile/privacy', {method: 'PATCH', body: patch})
   } catch (error) {
     if (!isBackendUnimplemented(error)) throw error
     return {
