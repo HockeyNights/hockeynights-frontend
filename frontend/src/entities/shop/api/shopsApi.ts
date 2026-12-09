@@ -12,13 +12,24 @@ import type {
   ShopProductPayload,
   ShopPromo,
 } from '@/entities/shop/model'
-import {apiRequest} from '@/shared/api/client'
+import {apiList, apiRequest} from '@/shared/api/client'
+import {ensureSourceMeta} from '@/shared/api/ensureSourceMeta'
+
+function normalizeShop(shop: Shop): Shop {
+  return ensureSourceMeta({
+    ...shop,
+    websiteUrl: shop.websiteUrl ?? '',
+    categories: shop.categories ?? [],
+    partnerStatus: shop.partnerStatus ?? 'external',
+  })
+}
 
 /**
  * @spec SPEC-FR-9.1.1 - Список магазинов
  */
-export function fetchShops(): Promise<Shop[]> {
-  return apiRequest<Shop[]>('/shops')
+export async function fetchShops(): Promise<Shop[]> {
+  const shops = await apiList<Shop>('/shops', 'shops')
+  return shops.map(normalizeShop)
 }
 
 /**
@@ -26,12 +37,17 @@ export function fetchShops(): Promise<Shop[]> {
  */
 export function fetchProductOffers(shopId?: string): Promise<ProductOffer[]> {
   const query = shopId ? `?shopId=${shopId}` : ''
-  return apiRequest<ProductOffer[]>(`/product-offers${query}`)
+  return apiList<ProductOffer>(`/product-offers${query}`, 'offers')
 }
 
 /** @spec SPEC-FR-24.7.3 - Обновить партнёрский профиль магазина */
-export function updateShopPartnerProfile(shopId: string, patch: Partial<Shop>): Promise<Shop> {
-  return apiRequest<Shop>(`/shops/${shopId}/profile`, {method: 'PATCH', body: patch})
+export async function updateShopPartnerProfile(
+  shopId: string,
+  patch: Partial<Shop>,
+): Promise<Shop> {
+  return normalizeShop(
+    await apiRequest<Shop>(`/shops/${shopId}/profile`, {method: 'PATCH', body: patch}),
+  )
 }
 
 /** @spec SPEC-FR-24.7.4 - Добавить товар */
@@ -82,7 +98,7 @@ export function fetchShopAnalytics(shopId: string): Promise<ShopAnalytics> {
 
 /** @spec SPEC-FR-24.7.6 - Промо-подборки */
 export function fetchShopPromos(shopId: string): Promise<ShopPromo[]> {
-  return apiRequest<ShopPromo[]>(`/shops/${shopId}/promos`)
+  return apiList<ShopPromo>(`/shops/${shopId}/promos`, 'promos')
 }
 
 /** @spec SPEC-FR-24.7.6 - Создать промо */

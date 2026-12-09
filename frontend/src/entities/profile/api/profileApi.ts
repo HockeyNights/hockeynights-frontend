@@ -17,7 +17,7 @@ import type {
   SubscriptionState,
   VerificationStatus,
 } from '@/entities/profile/model'
-import {apiRequest} from '@/shared/api/client'
+import {ApiError, apiRequest} from '@/shared/api/client'
 import {usesBackendAuth} from '@/shared/config/apiMode'
 
 const BACKEND_DEFAULT_SETTINGS: ProfileSettings = {
@@ -99,39 +99,52 @@ export function createMyProfile(profile: Partial<HockeyProfile>): Promise<Hockey
   return updateMyProfile(profile)
 }
 
+function isBackendUnimplemented(error: unknown): boolean {
+  return (
+    usesBackendAuth() && error instanceof ApiError && (error.status === 501 || error.status === 503)
+  )
+}
+
 /** @spec SPEC-FR-18.1.1 - Получить настройки личного кабинета */
-export function fetchProfileSettings(): Promise<ProfileSettings> {
-  if (usesBackendAuth()) {
-    return Promise.resolve(BACKEND_DEFAULT_SETTINGS)
+export async function fetchProfileSettings(): Promise<ProfileSettings> {
+  try {
+    return await apiRequest<ProfileSettings>('/profile/settings')
+  } catch (error) {
+    if (isBackendUnimplemented(error)) return BACKEND_DEFAULT_SETTINGS
+    throw error
   }
-  return apiRequest<ProfileSettings>('/profile/settings')
 }
 
 /** @spec SPEC-FR-18.1.3 - Обновить каналы уведомлений */
-export function updateNotificationPreferences(
+export async function updateNotificationPreferences(
   preferences: Partial<NotificationPreferences>,
 ): Promise<ProfileSettings> {
-  if (usesBackendAuth()) {
-    return Promise.resolve({
+  try {
+    return await apiRequest<ProfileSettings>('/profile/notification-preferences', {
+      method: 'PATCH',
+      body: preferences,
+    })
+  } catch (error) {
+    if (!isBackendUnimplemented(error)) throw error
+    return {
       ...BACKEND_DEFAULT_SETTINGS,
       notificationPreferences: {
         ...BACKEND_DEFAULT_SETTINGS.notificationPreferences,
         ...preferences,
       },
-    })
+    }
   }
-  return apiRequest<ProfileSettings>('/profile/notification-preferences', {
-    method: 'PATCH',
-    body: preferences,
-  })
 }
 
 /** @spec SPEC-FR-18.1.4 - Обновить приватность профиля */
-export function updatePrivacySettings(
+export async function updatePrivacySettings(
   settings: Partial<PrivacySettings>,
 ): Promise<ProfileSettings> {
-  if (usesBackendAuth()) {
-    return Promise.resolve({
+  try {
+    return await apiRequest<ProfileSettings>('/profile/privacy', {method: 'PATCH', body: settings})
+  } catch (error) {
+    if (!isBackendUnimplemented(error)) throw error
+    return {
       ...BACKEND_DEFAULT_SETTINGS,
       privacy: {
         ...BACKEND_DEFAULT_SETTINGS.privacy,
@@ -141,47 +154,67 @@ export function updatePrivacySettings(
           ...(settings.fields ?? {}),
         },
       },
-    })
+    }
   }
-  return apiRequest<ProfileSettings>('/profile/privacy', {method: 'PATCH', body: settings})
 }
 
 /** @spec SPEC-FR-19.1.3 - Mock-переключение тарифа подписки */
-export function updateSubscription(
+export async function updateSubscription(
   subscription: Partial<SubscriptionState>,
 ): Promise<ProfileSettings> {
-  if (usesBackendAuth()) {
-    return Promise.resolve({
-      ...BACKEND_DEFAULT_SETTINGS,
-      subscription: {...BACKEND_DEFAULT_SETTINGS.subscription, ...subscription},
+  if (!usesBackendAuth()) {
+    return apiRequest<ProfileSettings>('/subscription-intents', {
+      method: 'POST',
+      body: subscription,
     })
   }
-  return apiRequest<ProfileSettings>('/subscription-intents', {method: 'POST', body: subscription})
+
+  try {
+    if (subscription.planId) {
+      await apiRequest('/subscription-intents', {
+        method: 'POST',
+        body: {planId: subscription.planId},
+      })
+      await apiRequest('/subscription', {method: 'PUT', body: {planId: subscription.planId}})
+    }
+    return await fetchProfileSettings()
+  } catch (error) {
+    if (!isBackendUnimplemented(error)) throw error
+    return {
+      ...BACKEND_DEFAULT_SETTINGS,
+      subscription: {...BACKEND_DEFAULT_SETTINGS.subscription, ...subscription},
+    }
+  }
 }
 
 /** @spec SPEC-FR-17.1.1 - Запустить проверку пользователя */
-export function startVerificationRequest(): Promise<{
+export async function startVerificationRequest(): Promise<{
   requestId: string
   status: VerificationStatus
 }> {
-  if (usesBackendAuth()) {
-    return Promise.resolve({requestId: 'backend-unavailable', status: 'unverified'})
+  try {
+    return await apiRequest<{requestId: string; status: VerificationStatus}>(
+      '/verification-requests',
+      {method: 'POST', body: {}},
+    )
+  } catch (error) {
+    if (!isBackendUnimplemented(error)) throw error
+    return {requestId: 'backend-unavailable', status: 'unverified'}
   }
-  return apiRequest<{requestId: string; status: VerificationStatus}>('/verification-requests', {
-    method: 'POST',
-  })
 }
 
 /** @spec SPEC-FR-17.1.1 - Обновить статус проверки пользователя */
-export function updateVerificationRequest(
+export async function updateVerificationRequest(
   requestId: string,
   status: VerificationStatus,
 ): Promise<{requestId: string; status: VerificationStatus}> {
-  if (usesBackendAuth()) {
-    return Promise.resolve({requestId, status})
+  try {
+    return await apiRequest<{requestId: string; status: VerificationStatus}>(
+      `/verification-requests/${requestId}`,
+      {method: 'PATCH', body: {requestId, status}},
+    )
+  } catch (error) {
+    if (!isBackendUnimplemented(error)) throw error
+    return {requestId, status}
   }
-  return apiRequest<{requestId: string; status: VerificationStatus}>(
-    `/verification-requests/${requestId}`,
-    {method: 'PATCH', body: {status}},
-  )
 }

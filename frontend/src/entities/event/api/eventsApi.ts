@@ -3,52 +3,62 @@
  */
 
 import type {AttendanceStatus} from '@/entities/common'
-import type {EventRsvpBoard, EventRsvpStatus, UpdateEventRsvpPayload} from '@/entities/event/model'
+import {normalizeGameEvent} from '@/entities/event/lib/normalizeGameEvent'
 import type {
   CalendarFilters,
   CreateEventPayload,
   EventLines,
+  EventRsvpBoard,
+  EventRsvpStatus,
   GameEvent,
   RosterStatus,
   UpdateEventLinesPayload,
   UpdateEventPayload,
+  UpdateEventRsvpPayload,
 } from '@/entities/event/model'
-import {apiRequest} from '@/shared/api/client'
+import {apiList, apiRequest} from '@/shared/api/client'
 
 /**
  * @spec SPEC-FR-4.1.1 - Список событий
  */
-export function fetchEvents(): Promise<GameEvent[]> {
-  return apiRequest<GameEvent[]>('/events')
+export async function fetchEvents(): Promise<GameEvent[]> {
+  const events = await apiList<GameEvent>('/events', 'items')
+  return events.map(normalizeGameEvent)
 }
 
 /** Получить одно событие по id. */
-export function fetchEventById(eventId: string): Promise<GameEvent> {
-  return apiRequest<GameEvent>(`/events/${eventId}`)
+export async function fetchEventById(eventId: string): Promise<GameEvent> {
+  return normalizeGameEvent(await apiRequest<GameEvent>(`/events/${eventId}`))
 }
 
 /**
  * @spec SPEC-FR-4.1.1 - Создать событие
  */
-export function createEvent(payload: CreateEventPayload): Promise<GameEvent> {
-  return apiRequest<GameEvent>('/events', {method: 'POST', body: payload})
+export async function createEvent(payload: CreateEventPayload): Promise<GameEvent> {
+  return normalizeGameEvent(await apiRequest<GameEvent>('/events', {method: 'POST', body: payload}))
 }
 
 /** HOCFRONT-28G — обновить событие */
-export function updateEvent(eventId: string, payload: UpdateEventPayload): Promise<GameEvent> {
-  return apiRequest<GameEvent>(`/events/${eventId}`, {method: 'PATCH', body: payload})
+export async function updateEvent(
+  eventId: string,
+  payload: UpdateEventPayload,
+): Promise<GameEvent> {
+  return normalizeGameEvent(
+    await apiRequest<GameEvent>(`/events/${eventId}`, {method: 'PATCH', body: payload}),
+  )
 }
 
 /**
  * @spec SPEC-FR-4.2.1 - Календарь пользователя
  * @spec SPEC-FR-4.2.2 - Фильтры календаря
  */
-export function fetchCalendar(filters: CalendarFilters = {}): Promise<GameEvent[]> {
+export async function fetchCalendar(filters: CalendarFilters = {}): Promise<GameEvent[]> {
   const params = new URLSearchParams()
   if (filters.type) params.set('type', filters.type)
   if (filters.attendanceStatus) params.set('attendanceStatus', filters.attendanceStatus)
   const query = params.toString()
-  return apiRequest<GameEvent[]>(`/calendar${query ? `?${query}` : ''}`)
+  const events = await apiList<GameEvent>(`/calendar${query ? `?${query}` : ''}`, 'items')
+  return events.map(normalizeGameEvent)
 }
 
 /**
@@ -77,15 +87,17 @@ export function updateEventRsvp(
 /**
  * @spec SPEC-FR-3.3.1 - Обновить посещаемость
  */
-export function updateAttendance(
+export async function updateAttendance(
   eventId: string,
   status: AttendanceStatus,
   displayName?: string,
 ): Promise<GameEvent> {
-  return apiRequest<GameEvent>(`/events/${eventId}/attendance`, {
-    method: 'PATCH',
-    body: {status, displayName},
-  })
+  return normalizeGameEvent(
+    await apiRequest<GameEvent>(`/events/${eventId}/attendance`, {
+      method: 'PATCH',
+      body: {status, displayName},
+    }),
+  )
 }
 
 /** Звенья (пятёрки) на событие команды — видят участники команды. */

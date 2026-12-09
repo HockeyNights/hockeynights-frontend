@@ -4,8 +4,10 @@
  * HOCFRONT-25 — fetchTeam
  */
 
+import {normalizeClub} from '@/entities/club/lib/normalizeClub'
 import type {Club} from '@/entities/club/model'
 import type {GameEvent} from '@/entities/event'
+import {normalizeGameEvent} from '@/entities/event/lib/normalizeGameEvent'
 import type {
   CreateTeamPayload,
   RosterMember,
@@ -17,12 +19,12 @@ import type {
   TeamsFilterParams,
   TrainingLineupAssignment,
 } from '@/entities/team/model'
-import {apiRequest} from '@/shared/api/client'
+import {apiList, apiRequest} from '@/shared/api/client'
 
 /**
  * @spec SPEC-FR-3.1.1 - Список команд
  */
-export function fetchTeams(filters: TeamsFilterParams = {}): Promise<Team[]> {
+export async function fetchTeams(filters: TeamsFilterParams = {}): Promise<Team[]> {
   const params = new URLSearchParams()
   if (filters.leagueId) params.set('leagueId', filters.leagueId)
   if (filters.q) params.set('q', filters.q)
@@ -31,28 +33,31 @@ export function fetchTeams(filters: TeamsFilterParams = {}): Promise<Team[]> {
   if (filters.skillLevel) params.set('skillLevel', filters.skillLevel)
 
   const query = params.toString()
-  return apiRequest<Team[]>(`/teams${query ? `?${query}` : ''}`)
+  const teams = await apiList<Team>(`/teams${query ? `?${query}` : ''}`, 'items')
+  return teams.map((team) => ({...team, memberIds: team.memberIds ?? []}))
 }
 
 /**
  * HOCFRONT-25 / TASK-04-03 — Публичный профиль команды
  */
-export function fetchTeam(teamId: string): Promise<Team> {
-  return apiRequest<Team>(`/teams/${teamId}`)
+export async function fetchTeam(teamId: string): Promise<Team> {
+  const team = await apiRequest<Team>(`/teams/${teamId}`)
+  return {...team, memberIds: team.memberIds ?? []}
 }
 
 /**
  * @spec SPEC-FR-3.1.1 - Создать команду
  */
-export function createTeam(payload: CreateTeamPayload): Promise<Team> {
-  return apiRequest<Team>('/teams', {method: 'POST', body: payload})
+export async function createTeam(payload: CreateTeamPayload): Promise<Team> {
+  const team = await apiRequest<Team>('/teams', {method: 'POST', body: payload})
+  return {...team, memberIds: team.memberIds ?? []}
 }
 
 /**
  * @spec SPEC-FR-3.2.1 - Получить состав команды
  */
 export function fetchTeamRoster(teamId: string): Promise<RosterMember[]> {
-  return apiRequest<RosterMember[]>(`/teams/${teamId}/roster`)
+  return apiList<RosterMember>(`/teams/${teamId}/roster`, 'members')
 }
 
 /**
@@ -105,42 +110,53 @@ export function inviteTeamMemberByEmail(teamId: string, email: string): Promise<
 
 /** @spec SPEC-FR-21.1.2 - Получить историю email-инвайтов команды */
 export function fetchTeamInvites(teamId: string): Promise<TeamInvite[]> {
-  return apiRequest<TeamInvite[]>(`/teams/${teamId}/invites`)
+  return apiList<TeamInvite>(`/teams/${teamId}/invites`, 'invites')
 }
 
 /** @spec SPEC-FR-24.3.2 - Тренировки команды для раскладки */
-export function fetchTeamTrainingEvents(teamId: string): Promise<GameEvent[]> {
-  return apiRequest<GameEvent[]>(`/teams/${teamId}/training-events`)
+export async function fetchTeamTrainingEvents(teamId: string): Promise<GameEvent[]> {
+  const events = await apiList<GameEvent>(`/teams/${teamId}/training-events`, 'items')
+  return events.map(normalizeGameEvent)
 }
 
 /** HOCFRONT-25 — календарь команды (игры + тренировки) */
-export function fetchTeamCalendarEvents(teamId: string): Promise<GameEvent[]> {
-  return apiRequest<GameEvent[]>(`/teams/${teamId}/calendar`)
+export async function fetchTeamCalendarEvents(teamId: string): Promise<GameEvent[]> {
+  const events = await apiList<GameEvent>(`/teams/${teamId}/calendar`, 'items')
+  return events.map(normalizeGameEvent)
 }
 
 /** @spec SPEC-FR-21.1.6 - Получить раскладку тренировки */
-export function fetchTrainingLineup(
+export async function fetchTrainingLineup(
   teamId: string,
   eventId: string,
 ): Promise<TrainingLineupAssignment[]> {
-  return apiRequest<TrainingLineupAssignment[]>(`/teams/${teamId}/training-lineup/${eventId}`)
+  const data = await apiRequest<
+    TrainingLineupAssignment[] | {assignments?: TrainingLineupAssignment[]}
+  >(`/teams/${teamId}/training-lineup/${eventId}`)
+  return Array.isArray(data) ? data : (data.assignments ?? [])
 }
 
 /** @spec SPEC-FR-21.1.6 - Сохранить раскладку тренировки */
-export function updateTrainingLineup(
+export async function updateTrainingLineup(
   teamId: string,
   eventId: string,
   assignments: TrainingLineupAssignment[],
 ): Promise<TrainingLineupAssignment[]> {
-  return apiRequest<TrainingLineupAssignment[]>(`/teams/${teamId}/training-lineup/${eventId}`, {
+  const data = await apiRequest<
+    TrainingLineupAssignment[] | {assignments?: TrainingLineupAssignment[]}
+  >(`/teams/${teamId}/training-lineup/${eventId}`, {
     method: 'PUT',
     body: assignments,
   })
+  return Array.isArray(data) ? data : (data.assignments ?? assignments)
 }
 
 /** @spec SPEC-FR-24.4.3 - Профиль клуба для выбранной команды */
-export function fetchTeamClubProfile(teamId: string): Promise<Club | null> {
-  return apiRequest<Club | null>(`/teams/${teamId}/club-profile`)
+export async function fetchTeamClubProfile(teamId: string): Promise<Club | null> {
+  const data = await apiRequest<Club | null | {club?: Club | null}>(`/teams/${teamId}/club-profile`)
+  if (!data) return null
+  if ('id' in data) return normalizeClub(data)
+  return data.club ? normalizeClub(data.club) : null
 }
 
 /** HOCFRONT-25 / TASK-04-05 — заявка в штаб команды (MVP без мессенджера) */

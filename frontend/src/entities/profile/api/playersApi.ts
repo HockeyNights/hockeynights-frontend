@@ -7,7 +7,7 @@ import {backendFetchMyProfile} from '@/entities/profile/api/backendProfileApi'
 import {fetchProfileSettings} from '@/entities/profile/api/profileApi'
 import {buildPublicPlayerViewFromProfile} from '@/entities/profile/lib/buildPublicPlayerView'
 import type {PlayerListItem, PublicPlayerView} from '@/entities/profile/model'
-import {ApiError, apiRequest, isNotFoundError} from '@/shared/api/client'
+import {ApiError, apiList, apiRequest, isNotFoundError} from '@/shared/api/client'
 import {hasAuthTokens} from '@/shared/api/tokenStorage'
 import {usesBackendAuth} from '@/shared/config/apiMode'
 
@@ -47,12 +47,12 @@ export function fetchPlayers(filters: PlayersFilterParams = {}): Promise<PlayerL
   if (filters.city) params.set('city', filters.city)
 
   const query = params.toString()
-  return apiRequest<PlayerListItem[]>(`/players${query ? `?${query}` : ''}`)
+  return apiList<PlayerListItem>(`/players${query ? `?${query}` : ''}`, 'players')
 }
 
 /**
- * «Как видят другие» для текущего аккаунта: Public API ещё без GET /players/:id,
- * собираем вид из своего /profile + privacy.
+ * Свой публичный вид, если GET /players/{id} ещё не отдаёт карточку
+ * (на стенде метод может отвечать 501).
  */
 async function fetchOwnBackendPublicView(userId: string): Promise<PublicPlayerView | null> {
   if (!hasAuthTokens()) return null

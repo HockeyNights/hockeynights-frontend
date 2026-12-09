@@ -21,15 +21,15 @@ export function usesBackendAuth(): boolean {
 /**
  * @spec SPEC-FR-12.1.1 - Базовый URL для доменов без Public API (MSW).
  *
- * Даже при VITE_API_MODE=backend команды/события/… остаются на mock,
- * пока бэкенд не отдаёт эти маршруты. Auth/profile — через getAuthApiBaseUrl().
+ * Домен без маршрута в Public API (сейчас только Ice Radar) остаётся на mock
+ * даже при VITE_API_MODE=backend. Совпадающие со Swagger пути идут в getAuthApiBaseUrl().
  */
 export function getApiBaseUrl(): string {
   return '/mock-api/v1'
 }
 
 /**
- * База для AuthService / ProfileService.
+ * База Public API (Auth, Profile и остальные маршруты из OpenAPI).
  *
  * Всегда same-origin `/api/v1` (Vite/Nginx proxy): прямой
  * `https://api.hockeynights.appard.tech` ломает CORS (OPTIONS → 501)

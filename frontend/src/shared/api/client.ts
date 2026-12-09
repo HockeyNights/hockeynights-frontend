@@ -4,6 +4,7 @@
 
 import {bypassMsw} from '@/shared/api/bypassMsw'
 import {extractApiErrorMessage} from '@/shared/api/parseApiError'
+import {isPublicApiRoute} from '@/shared/api/publicApiRoutes'
 import {
   clearAuthTokens,
   getAccessToken,
@@ -151,15 +152,40 @@ async function ensureFreshAccessToken(): Promise<string | null> {
  * @spec SPEC-FR-12.1.1 - Единый API client для mock и backend
  * @spec SPEC-FR-12.1.3 - Не меняет контракт при переключении режима
  */
+/** Достаёт массив и из mock-ответа (`T[]`), и из обёртки Public API (`{items|players|…}`). */
+export function readApiList<T>(
+  payload: T[] | Record<string, unknown> | null | undefined,
+  key: string,
+): T[] {
+  if (Array.isArray(payload)) return payload
+  if (payload && typeof payload === 'object') {
+    const value = payload[key]
+    if (Array.isArray(value)) return value as T[]
+  }
+  return []
+}
+
+export async function apiList<T>(
+  path: string,
+  key: string,
+  options: RequestOptions = {},
+): Promise<T[]> {
+  const data = await apiRequest<T[] | Record<string, unknown>>(path, options)
+  return readApiList(data, key)
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const {
     method = 'GET',
     body,
     headers = {},
     skipAuth = false,
-    baseUrl = getApiBaseUrl(),
+    baseUrl: explicitBaseUrl,
     skipRefresh = false,
   } = options
+  const baseUrl =
+    explicitBaseUrl ??
+    (usesBackendAuth() && isPublicApiRoute(method, path) ? getAuthApiBaseUrl() : getApiBaseUrl())
   const url = `${baseUrl}${path}`
 
   const requestHeaders: Record<string, string> = {
