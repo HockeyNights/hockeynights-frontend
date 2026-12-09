@@ -292,6 +292,10 @@ export function EventsPage() {
 
   const isResultsBusy = isLoading || isResultsLoading || isDemoLoaderVisible
   const leagueGame = events.find((event) => event.id === LEAGUE_SATURDAY_EVENT_ID)
+  // LEAGUE_SATURDAY_EVENT_ID есть только в демо-данных, на сервере id — UUID
+  const rsvpEventId = (
+    leagueGame ?? upcomingCatalog.find((event) => event.type === 'game' && event.hasTeamRsvp)
+  )?.id
 
   function scrollToAnswer() {
     const target = document.getElementById(RSVP_ANSWER_ANCHOR)
@@ -589,35 +593,34 @@ export function EventsPage() {
           </Text>
         </div>
 
-        <aside
-          className="events-screen__aside"
-          aria-label="Ближайшая игра"
-          data-testid={testId('events', 'page', 'panel', 'league-rsvp')}
-        >
-          <LeagueGameRsvp
-            eventId={LEAGUE_SATURDAY_EVENT_ID}
-            currentUserId={userId}
-            onChangeAnswer={scrollToAnswer}
-          />
-          <TeamRsvpList
-            eventId={LEAGUE_SATURDAY_EVENT_ID}
-            canSeeDeclineDetails={canSeeDeclineDetails}
-          />
-          <section
-            className="events-screen__section"
-            data-testid={testId('events', 'page', 'panel', 'my-answer')}
+        {rsvpEventId && (
+          <aside
+            className="events-screen__aside"
+            aria-label="Ближайшая игра"
+            data-testid={testId('events', 'page', 'panel', 'league-rsvp')}
           >
-            <SectionHeading title="Твой ответ" />
-            <IceCard padding="m">
-              <TeamRsvpResponseControl
-                eventId={LEAGUE_SATURDAY_EVENT_ID}
-                currentUserId={userId}
-                hideStatus
-                anchorId={RSVP_ANSWER_ANCHOR}
-              />
-            </IceCard>
-          </section>
-        </aside>
+            <LeagueGameRsvp
+              eventId={rsvpEventId}
+              currentUserId={userId}
+              onChangeAnswer={scrollToAnswer}
+            />
+            <TeamRsvpList eventId={rsvpEventId} canSeeDeclineDetails={canSeeDeclineDetails} />
+            <section
+              className="events-screen__section"
+              data-testid={testId('events', 'page', 'panel', 'my-answer')}
+            >
+              <SectionHeading title="Твой ответ" />
+              <IceCard padding="m">
+                <TeamRsvpResponseControl
+                  eventId={rsvpEventId}
+                  currentUserId={userId}
+                  hideStatus
+                  anchorId={RSVP_ANSWER_ANCHOR}
+                />
+              </IceCard>
+            </section>
+          </aside>
+        )}
       </div>
     </PageHub>
   )
