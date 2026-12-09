@@ -5,13 +5,15 @@
 import type {PlayerPosition, SkillLevel} from '@/entities/common'
 import type {
   ApiCreateProfileRequest,
+  ApiPlayerPositionName,
   ApiPlayerPositionValue,
   ApiProfile,
+  ApiStickGripName,
   ApiStickGripValue,
   ApiUpdateProfileRequest,
 } from '@/entities/profile/model/types/backendProfileTypes'
 import {ApiPlayerPosition, ApiStickGrip} from '@/entities/profile/model/types/backendProfileTypes'
-import type {HockeyProfile} from '@/entities/profile/model/types/profileTypes'
+import type {HockeyProfile, ProfileContacts} from '@/entities/profile/model/types/profileTypes'
 import {
   clampPlayerIndex,
   playerIndexFromSkillLevel,
@@ -33,7 +35,8 @@ function splitFullName(fullName: string): {
   const tokens = fullName.trim().split(/\s+/).filter(Boolean)
   if (tokens.length === 0) return {firstName: '', lastName: ''}
   if (tokens.length === 1) return {firstName: tokens[0], lastName: ''}
-  if (tokens.length === 2) return {firstName: tokens[0], lastName: tokens[1]}
+  // Порядок «Фамилия Имя Отчество», как в mapApiProfileToHockey
+  if (tokens.length === 2) return {lastName: tokens[0], firstName: tokens[1]}
   return {
     lastName: tokens[0],
     firstName: tokens[1],
@@ -41,13 +44,18 @@ function splitFullName(fullName: string): {
   }
 }
 
-export function mapApiPositionToUi(value?: ApiPlayerPositionValue): PlayerPosition {
+export function mapApiPositionToUi(
+  value?: ApiPlayerPositionValue | ApiPlayerPositionName,
+): PlayerPosition {
   switch (value) {
     case ApiPlayerPosition.DEFENSE:
+    case 'POSITION_DEFENDER':
       return 'defense'
     case ApiPlayerPosition.GOALIE:
+    case 'POSITION_GOALIE':
       return 'goalie'
     case ApiPlayerPosition.FORWARD:
+    case 'POSITION_FORWARD':
       return 'forward'
     default:
       return 'forward'
@@ -67,11 +75,15 @@ export function mapUiPositionToApi(value?: PlayerPosition): ApiPlayerPositionVal
   }
 }
 
-export function mapApiGripToUi(value?: ApiStickGripValue): HockeyProfile['stickHand'] {
+export function mapApiGripToUi(
+  value?: ApiStickGripValue | ApiStickGripName,
+): HockeyProfile['stickHand'] {
   switch (value) {
     case ApiStickGrip.LEFT:
+    case 'GRIP_LEFT':
       return 'left'
     case ApiStickGrip.RIGHT:
+    case 'GRIP_RIGHT':
       return 'right'
     default:
       return 'unknown'
@@ -112,6 +124,12 @@ function mapLevelToSkill(level?: string, skillIndex?: number): SkillLevel {
   return 'amateur'
 }
 
+/** Пустые строки из protojson не считаются контактами */
+function filledContacts(contacts: ApiProfile['contacts']): ProfileContacts | undefined {
+  const entries = Object.entries(contacts ?? {}).filter(([, value]) => Boolean(value))
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined
+}
+
 export function mapApiProfileToHockey(profile: ApiProfile): HockeyProfile {
   const fullName = joinName([profile.lastName, profile.firstName, profile.middleName])
   const playerIndex =
@@ -129,10 +147,15 @@ export function mapApiProfileToHockey(profile: ApiProfile): HockeyProfile {
     skillLevel,
     stickHand: mapApiGripToUi(profile.grip),
     birthDate: profile.birthDate || undefined,
-    heightCm: profile.heightCm,
-    weightKg: profile.weightKg,
+    heightCm: profile.heightCm || undefined,
+    weightKg: profile.weightKg || undefined,
     playerIndex,
-    availability: [],
+    district: profile.district || undefined,
+    metro: profile.metro || undefined,
+    bio: profile.bio || undefined,
+    contacts: filledContacts(profile.contacts),
+    availability: profile.availability ?? [],
+    achievements: profile.achievements ?? [],
     profileCompleteness: estimateCompleteness(profile),
     karmaScore: 0,
   }
@@ -144,8 +167,8 @@ function estimateCompleteness(profile: ApiProfile): number {
     Boolean(profile.lastName?.trim()),
     Boolean(profile.city?.trim()),
     Boolean(profile.birthDate),
-    profile.position != null && profile.position !== ApiPlayerPosition.UNSPECIFIED,
-    profile.grip != null && profile.grip !== ApiStickGrip.UNSPECIFIED,
+    Boolean(profile.position) && profile.position !== 'POSITION_UNSPECIFIED',
+    mapApiGripToUi(profile.grip) !== 'unknown',
     Boolean(profile.heightCm),
     Boolean(profile.weightKg),
     Boolean(profile.level || profile.skillIndex),
@@ -178,6 +201,12 @@ export function mapHockeyToApiProfile(
     grip: mapUiGripToApi(profile.stickHand),
     level: profile.skillLevel,
     skillIndex: playerIndex,
+    district: profile.district,
+    metro: profile.metro,
+    bio: profile.bio,
+    contacts: profile.contacts,
+    availability: profile.availability,
+    achievements: profile.achievements,
   }
 }
 
