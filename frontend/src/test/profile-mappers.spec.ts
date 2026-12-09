@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 
-import {mapApiProfileToHockey, mapHockeyToApiProfile} from './profileMappers'
+import {mapApiProfileToHockey, mapHockeyToApiProfile} from '@/entities/profile/lib/profileMappers'
 
 describe('profileMappers', () => {
   it('читает enum, которые gateway отдаёт именами', () => {
