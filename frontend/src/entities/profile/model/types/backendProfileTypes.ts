@@ -21,7 +21,28 @@ export const ApiStickGrip = {
 
 export type ApiStickGripValue = (typeof ApiStickGrip)[keyof typeof ApiStickGrip]
 
-export interface ApiProfile {
+/** Ответ gateway кодирует enum именем (protojson), в запросе допустимы числа */
+export type ApiPlayerPositionName =
+  'POSITION_UNSPECIFIED' | 'POSITION_FORWARD' | 'POSITION_DEFENDER' | 'POSITION_GOALIE'
+
+export type ApiStickGripName = 'GRIP_UNSPECIFIED' | 'GRIP_LEFT' | 'GRIP_RIGHT'
+
+/** Поля профиля сверх базовых. PUT перезаписывает их целиком */
+export interface ApiProfileDetails {
+  district?: string
+  metro?: string
+  bio?: string
+  contacts?: {
+    phone?: string
+    email?: string
+    telegram?: string
+    maxMessenger?: string
+  } | null
+  availability?: string[]
+  achievements?: string[]
+}
+
+export interface ApiProfile extends ApiProfileDetails {
   userId: string
   firstName?: string
   lastName?: string
@@ -30,8 +51,8 @@ export interface ApiProfile {
   city?: string
   heightCm?: number
   weightKg?: number
-  position?: ApiPlayerPositionValue
-  grip?: ApiStickGripValue
+  position?: ApiPlayerPositionValue | ApiPlayerPositionName
+  grip?: ApiStickGripValue | ApiStickGripName
   level?: string
   skillIndex?: number
   avatarUrl?: string
@@ -53,7 +74,7 @@ export interface ApiCreateProfileRequest {
   skillIndex?: number
 }
 
-export type ApiUpdateProfileRequest = ApiCreateProfileRequest
+export type ApiUpdateProfileRequest = ApiCreateProfileRequest & ApiProfileDetails
 
 export interface ApiRequestAvatarUploadResponse {
   uploadUrl: string
