@@ -15,13 +15,26 @@ import type {
   LeagueStanding,
   LeagueTeamApplication,
 } from '@/entities/league/model'
-import {apiRequest} from '@/shared/api/client'
+import {apiList, apiRequest} from '@/shared/api/client'
+import {ensureSourceMeta} from '@/shared/api/ensureSourceMeta'
+
+function asCount(value: unknown): number {
+  const parsed = typeof value === 'string' ? Number(value) : value
+  return typeof parsed === 'number' && Number.isFinite(parsed) ? parsed : 0
+}
+
+function normalizeLeague(league: League): League {
+  return ensureSourceMeta({
+    ...league,
+    integrationStatus: league.integrationStatus ?? 'synced',
+  })
+}
 
 /**
  * @spec SPEC-FR-7.1.1 - Список лиг
  * HOCFRONT-34A - краткие фильтры каталога (поиск, регион, уровень, набор)
  */
-export function fetchLeagues(filters: LeagueFilters = {}): Promise<League[]> {
+export async function fetchLeagues(filters: LeagueFilters = {}): Promise<League[]> {
   const params = new URLSearchParams()
   if (filters.query) params.set('q', filters.query)
   if (filters.region) params.set('region', filters.region)
@@ -29,41 +42,44 @@ export function fetchLeagues(filters: LeagueFilters = {}): Promise<League[]> {
   if (filters.recruitingStatus) params.set('recruitingStatus', filters.recruitingStatus)
 
   const query = params.toString()
-  return apiRequest<League[]>(`/leagues${query ? `?${query}` : ''}`)
+  const leagues = await apiList<League>(`/leagues${query ? `?${query}` : ''}`, 'items')
+  return leagues.map(normalizeLeague)
 }
 
 /**
  * @spec SPEC-FR-7.1.2 - Карточка лиги
  */
-export function fetchLeague(leagueId: string): Promise<League> {
-  return apiRequest<League>(`/leagues/${leagueId}`)
+export async function fetchLeague(leagueId: string): Promise<League> {
+  return normalizeLeague(await apiRequest<League>(`/leagues/${leagueId}`))
 }
 
 /**
  * @spec SPEC-FR-7.2.1 - Таблица лиги
  */
 export function fetchLeagueStandings(leagueId: string): Promise<LeagueStanding[]> {
-  return apiRequest<LeagueStanding[]>(`/leagues/${leagueId}/standings`)
+  return apiList<LeagueStanding>(`/leagues/${leagueId}/standings`, 'items')
 }
 
 /**
  * @spec SPEC-FR-7.2.1 - Расписание лиги
  */
 export function fetchLeagueSchedule(leagueId: string): Promise<LeagueScheduleItem[]> {
-  return apiRequest<LeagueScheduleItem[]>(`/leagues/${leagueId}/schedule`)
+  return apiList<LeagueScheduleItem>(`/leagues/${leagueId}/schedule`, 'items')
 }
 
 /** @spec SPEC-FR-24.5.3 - Обновить партнёрский профиль лиги */
-export function updateLeaguePartnerProfile(
+export async function updateLeaguePartnerProfile(
   leagueId: string,
   patch: Partial<League>,
 ): Promise<League> {
-  return apiRequest<League>(`/leagues/${leagueId}/profile`, {method: 'PATCH', body: patch})
+  return normalizeLeague(
+    await apiRequest<League>(`/leagues/${leagueId}/profile`, {method: 'PATCH', body: patch}),
+  )
 }
 
 /** @spec SPEC-FR-24.5.4 - Сезоны лиги */
 export function fetchLeagueSeasons(leagueId: string): Promise<LeagueSeason[]> {
-  return apiRequest<LeagueSeason[]>(`/leagues/${leagueId}/seasons`)
+  return apiList<LeagueSeason>(`/leagues/${leagueId}/seasons`, 'items')
 }
 
 /** @spec SPEC-FR-24.5.4 - Дивизионы сезона */
@@ -72,12 +88,12 @@ export function fetchLeagueDivisions(
   seasonId?: string,
 ): Promise<LeagueDivision[]> {
   const query = seasonId ? `?seasonId=${seasonId}` : ''
-  return apiRequest<LeagueDivision[]>(`/leagues/${leagueId}/divisions${query}`)
+  return apiList<LeagueDivision>(`/leagues/${leagueId}/divisions${query}`, 'items')
 }
 
 /** @spec SPEC-FR-24.5.4 - Заявки команд */
 export function fetchLeagueApplications(leagueId: string): Promise<LeagueTeamApplication[]> {
-  return apiRequest<LeagueTeamApplication[]>(`/leagues/${leagueId}/applications`)
+  return apiList<LeagueTeamApplication>(`/leagues/${leagueId}/applications`, 'items')
 }
 
 /** @spec SPEC-FR-24.5.4 - Заявка команды капитана */
@@ -85,7 +101,10 @@ export function fetchTeamLeagueApplication(
   leagueId: string,
   teamId: string,
 ): Promise<LeagueTeamApplication[]> {
-  return apiRequest<LeagueTeamApplication[]>(`/leagues/${leagueId}/applications?teamId=${teamId}`)
+  return apiList<LeagueTeamApplication>(
+    `/leagues/${leagueId}/applications?teamId=${teamId}`,
+    'items',
+  )
 }
 
 /** @spec SPEC-FR-24.5.4 - Подать заявку в лигу */
@@ -113,7 +132,7 @@ export function reviewLeagueApplication(
 
 /** @spec SPEC-FR-24.5.6 - Публикации лиги */
 export function fetchLeaguePosts(leagueId: string): Promise<LeaguePost[]> {
-  return apiRequest<LeaguePost[]>(`/leagues/${leagueId}/posts`)
+  return apiList<LeaguePost>(`/leagues/${leagueId}/posts`, 'items')
 }
 
 /** @spec SPEC-FR-24.5.6 - Создать публикацию */
@@ -125,8 +144,16 @@ export function createLeaguePost(
 }
 
 /** @spec SPEC-FR-24.5.7 - Аналитика лиги */
-export function fetchLeagueAnalytics(leagueId: string): Promise<LeagueAnalytics> {
-  return apiRequest<LeagueAnalytics>(`/leagues/${leagueId}/analytics`)
+export async function fetchLeagueAnalytics(leagueId: string): Promise<LeagueAnalytics> {
+  const analytics = await apiRequest<LeagueAnalytics>(`/leagues/${leagueId}/analytics`)
+  return {
+    ...analytics,
+    profileViews: asCount(analytics.profileViews),
+    applicationsTotal: asCount(analytics.applicationsTotal),
+    applicationsPending: asCount(analytics.applicationsPending),
+    applicationsApproved: asCount(analytics.applicationsApproved),
+    conversionRate: asCount(analytics.conversionRate),
+  }
 }
 
 /** @spec SPEC-FR-24.5.5 - Добавить матч */

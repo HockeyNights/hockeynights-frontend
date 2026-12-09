@@ -31,7 +31,7 @@ export const shopHandlers = [
       q: url.searchParams.get('q') ?? undefined,
       category: url.searchParams.get('category') ?? undefined,
       shopId: url.searchParams.get('shopId') ?? undefined,
-      inStockOnly: url.searchParams.get('inStockOnly') === '1',
+      inStockOnly: ['1', 'true'].includes(url.searchParams.get('inStockOnly') ?? ''),
       position:
         (url.searchParams.get('position') as import('@/entities/common').PlayerPosition) ??
         undefined,

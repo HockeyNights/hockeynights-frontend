@@ -14,13 +14,30 @@ import type {
   UpdateIceListingPayload,
   UpdateIceSlotPayload,
 } from '@/entities/arena/model'
-import {apiRequest} from '@/shared/api/client'
+import {apiList, apiRequest} from '@/shared/api/client'
+import {ensureSourceMeta} from '@/shared/api/ensureSourceMeta'
 
 /**
  * @spec SPEC-FR-6.1.1 - Список арен
  * @spec SPEC-FR-6.1.2 - Фильтрация
  */
-export function fetchArenas(filters: ArenaFilters = {}): Promise<Arena[]> {
+function normalizeArena(arena: Arena): Arena {
+  return ensureSourceMeta({
+    ...arena,
+    amenities: arena.amenities ?? [],
+    bookingMode: arena.bookingMode ?? 'external_portal',
+    latitude: arena.latitude ?? 0,
+    longitude: arena.longitude ?? 0,
+  })
+}
+
+function normalizeListing(listing: IceListing & {priceRub?: number | string}): IceListing {
+  const price = listing.priceRub
+  const priceRub = typeof price === 'string' ? Number(price) : price
+  return {...listing, priceRub: Number.isFinite(priceRub) ? priceRub : undefined}
+}
+
+export async function fetchArenas(filters: ArenaFilters = {}): Promise<Arena[]> {
   const params = new URLSearchParams()
   if (filters.query) params.set('q', filters.query)
   if (filters.cityRegion) params.set('cityRegion', filters.cityRegion)
@@ -31,63 +48,81 @@ export function fetchArenas(filters: ArenaFilters = {}): Promise<Arena[]> {
   if (filters.bookingMode) params.set('bookingMode', filters.bookingMode)
 
   const query = params.toString()
-  return apiRequest<Arena[]>(`/arenas${query ? `?${query}` : ''}`)
+  const arenas = await apiList<Arena>(`/arenas${query ? `?${query}` : ''}`, 'items')
+  return arenas.map(normalizeArena)
 }
 
 /**
  * @spec SPEC-FR-6.2.1 - Карточка арены
  */
-export function fetchArena(arenaId: string): Promise<Arena> {
-  return apiRequest<Arena>(`/arenas/${arenaId}`)
+export async function fetchArena(arenaId: string): Promise<Arena> {
+  return normalizeArena(await apiRequest<Arena>(`/arenas/${arenaId}`))
 }
 
 /**
  * @spec SPEC-FR-6.3.1 - Слоты льда арены
  */
-export function fetchArenaSlots(arenaId: string): Promise<IceSlot[]> {
-  return apiRequest<IceSlot[]>(`/arenas/${arenaId}/slots`)
+export async function fetchArenaSlots(arenaId: string): Promise<IceSlot[]> {
+  const slots = await apiList<IceSlot>(`/arenas/${arenaId}/slots`, 'items')
+  return slots.map((slot) => ensureSourceMeta(slot))
 }
 
 /** HOCFRONT-32B — публичные объявления арены */
-export function fetchArenaListings(
+export async function fetchArenaListings(
   arenaId: string,
   options?: {publicOnly?: boolean},
 ): Promise<IceListing[]> {
   const params = new URLSearchParams()
   if (options?.publicOnly) params.set('publicOnly', 'true')
   const query = params.toString()
-  return apiRequest<IceListing[]>(`/arenas/${arenaId}/listings${query ? `?${query}` : ''}`)
+  const listings = await apiList<IceListing>(
+    `/arenas/${arenaId}/listings${query ? `?${query}` : ''}`,
+    'items',
+  )
+  return listings.map(normalizeListing)
 }
 
 /** HOCFRONT-32D — правка профиля арены из кабинета */
-export function updateArena(arenaId: string, payload: UpdateArenaPayload): Promise<Arena> {
-  return apiRequest<Arena>(`/arenas/${arenaId}`, {method: 'PATCH', body: payload})
+export async function updateArena(arenaId: string, payload: UpdateArenaPayload): Promise<Arena> {
+  return normalizeArena(
+    await apiRequest<Arena>(`/arenas/${arenaId}`, {method: 'PATCH', body: payload}),
+  )
 }
 
 /** HOCFRONT-32E — опубликованные объявления (каталог) */
-export function fetchPublishedIceListings(): Promise<IceListing[]> {
-  return apiRequest<IceListing[]>('/ice-listings?status=published')
+export async function fetchPublishedIceListings(): Promise<IceListing[]> {
+  const listings = await apiList<IceListing>('/ice-listings?status=published', 'items')
+  return listings.map(normalizeListing)
 }
 
 /** HOCFRONT-32E — создать объявление */
-export function createIceListing(payload: CreateIceListingPayload): Promise<IceListing> {
-  return apiRequest<IceListing>('/ice-listings', {method: 'POST', body: payload})
+export async function createIceListing(payload: CreateIceListingPayload): Promise<IceListing> {
+  return normalizeListing(
+    await apiRequest<IceListing>('/ice-listings', {method: 'POST', body: payload}),
+  )
 }
 
 /** HOCFRONT-32E — обновить / опубликовать объявление */
-export function updateIceListing(
+export async function updateIceListing(
   listingId: string,
   payload: UpdateIceListingPayload,
 ): Promise<IceListing> {
-  return apiRequest<IceListing>(`/ice-listings/${listingId}`, {method: 'PATCH', body: payload})
+  return normalizeListing(
+    await apiRequest<IceListing>(`/ice-listings/${listingId}`, {method: 'PATCH', body: payload}),
+  )
 }
 
 /** HOCFRONT-32 — создать слот расписания */
-export function createIceSlot(payload: CreateIceSlotPayload): Promise<IceSlot> {
-  return apiRequest<IceSlot>('/ice-slots', {method: 'POST', body: payload})
+export async function createIceSlot(payload: CreateIceSlotPayload): Promise<IceSlot> {
+  return ensureSourceMeta(await apiRequest<IceSlot>('/ice-slots', {method: 'POST', body: payload}))
 }
 
 /** HOCFRONT-32 — обновить слот расписания */
-export function updateIceSlot(slotId: string, payload: UpdateIceSlotPayload): Promise<IceSlot> {
-  return apiRequest<IceSlot>(`/ice-slots/${slotId}`, {method: 'PATCH', body: payload})
+export async function updateIceSlot(
+  slotId: string,
+  payload: UpdateIceSlotPayload,
+): Promise<IceSlot> {
+  return ensureSourceMeta(
+    await apiRequest<IceSlot>(`/ice-slots/${slotId}`, {method: 'PATCH', body: payload}),
+  )
 }

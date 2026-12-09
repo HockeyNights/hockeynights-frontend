@@ -11,7 +11,7 @@ import type {
   IceBookingRequest,
   UpdateIceBookingPayload,
 } from '@/entities/external-flow/model'
-import {apiRequest} from '@/shared/api/client'
+import {apiList, apiRequest} from '@/shared/api/client'
 
 /**
  * @spec SPEC-FR-6.4.2 - Отправить mock-заявку на лёд
@@ -22,12 +22,12 @@ export function submitIceBooking(payload: CreateIceBookingPayload): Promise<IceB
 
 /** Список заявок арены для кабинета партнёра */
 export function fetchArenaIceBookings(arenaId: string): Promise<IceBookingRequest[]> {
-  return apiRequest<IceBookingRequest[]>(`/arenas/${arenaId}/ice-booking-requests`)
+  return apiList<IceBookingRequest>(`/arenas/${arenaId}/ice-booking-requests`, 'items')
 }
 
 /** Договорённости текущего организатора (пул для создания тренировок) */
 export function fetchMyIceAgreements(): Promise<IceAgreement[]> {
-  return apiRequest<IceAgreement[]>('/me/ice-agreements')
+  return apiList<IceAgreement>('/me/ice-agreements', 'items')
 }
 
 /** Смена статуса / привязка чата */

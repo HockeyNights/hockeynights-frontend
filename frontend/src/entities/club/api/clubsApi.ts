@@ -2,40 +2,46 @@
  * HOCFRONT-25 — API клуба / кабинета клуба
  */
 
+import {normalizeClub} from '@/entities/club/lib/normalizeClub'
 import type {Club, CreatePrivateClubTrainingPayload, UpdateClubPayload} from '@/entities/club/model'
 import type {GameEvent} from '@/entities/event'
+import {normalizeGameEvent} from '@/entities/event/lib/normalizeGameEvent'
 import type {CreateTrainingLineupDraftPayload, TrainingLineupDraft} from '@/entities/team'
-import {apiRequest} from '@/shared/api/client'
+import {apiList, apiRequest} from '@/shared/api/client'
 
-export function fetchClub(clubId: string): Promise<Club> {
-  return apiRequest<Club>(`/clubs/${clubId}`)
+export async function fetchClub(clubId: string): Promise<Club> {
+  return normalizeClub(await apiRequest<Club>(`/clubs/${clubId}`))
 }
 
-export function updateClubProfile(clubId: string, patch: UpdateClubPayload): Promise<Club> {
-  return apiRequest<Club>(`/clubs/${clubId}`, {method: 'PATCH', body: patch})
+export async function updateClubProfile(clubId: string, patch: UpdateClubPayload): Promise<Club> {
+  return normalizeClub(await apiRequest<Club>(`/clubs/${clubId}`, {method: 'PATCH', body: patch}))
 }
 
-export function fetchClubCalendar(clubId: string): Promise<GameEvent[]> {
-  return apiRequest<GameEvent[]>(`/clubs/${clubId}/calendar`)
+export async function fetchClubCalendar(clubId: string): Promise<GameEvent[]> {
+  const events = await apiList<GameEvent>(`/clubs/${clubId}/calendar`, 'items')
+  return events.map(normalizeGameEvent)
 }
 
-export function fetchClubPrivateTrainings(clubId: string): Promise<GameEvent[]> {
-  return apiRequest<GameEvent[]>(`/clubs/${clubId}/private-trainings`)
+export async function fetchClubPrivateTrainings(clubId: string): Promise<GameEvent[]> {
+  const events = await apiList<GameEvent>(`/clubs/${clubId}/private-trainings`, 'items')
+  return events.map(normalizeGameEvent)
 }
 
-export function createClubPrivateTraining(
+export async function createClubPrivateTraining(
   clubId: string,
   payload: CreatePrivateClubTrainingPayload,
 ): Promise<GameEvent> {
-  return apiRequest<GameEvent>(`/clubs/${clubId}/private-trainings`, {
-    method: 'POST',
-    body: payload,
-  })
+  return normalizeGameEvent(
+    await apiRequest<GameEvent>(`/clubs/${clubId}/private-trainings`, {
+      method: 'POST',
+      body: payload,
+    }),
+  )
 }
 
 /** HOCFRONT-25 — черновики тренировок с раскладкой */
 export function fetchTrainingLineupDrafts(clubId: string): Promise<TrainingLineupDraft[]> {
-  return apiRequest<TrainingLineupDraft[]>(`/clubs/${clubId}/training-drafts`)
+  return apiList<TrainingLineupDraft>(`/clubs/${clubId}/training-drafts`, 'items')
 }
 
 export function createTrainingLineupDraft(

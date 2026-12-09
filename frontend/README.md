@@ -203,11 +203,24 @@ cd frontend && npm ci
 - `/shops` — магазины экипировки
 - `/admin` — админка справочников
 
-## Переключение на backend (Phase 2)
+## Переключение на backend (Public API)
 
 ```env
 VITE_API_MODE=backend
 VITE_BACKEND_URL=/api/v1
 ```
+
+В режиме `backend` на реальный API уходят все маршруты из
+[Public API Swagger](https://api.hockeynights.appard.tech/docs)
+(`/openapi.json`): auth, сессия, profile, игроки, команды, события, арены, лиги,
+магазины, избранное, мессенджер, SOS, уведомления, админка, Hockey IQ и моменты.
+Обязательно `VITE_BACKEND_URL=/api/v1` (same-origin): Vite проксирует `/api` →
+`https://api.hockeynights.appard.tech`. Прямой абсолютный URL API в браузере
+ломает CORS (`OPTIONS` → 501) и даёт в MSW `FetchEvent.respondWith / Load failed`.
+В Swagger по-прежнему нет Ice Radar (`/radar/recommendations`) — эти запросы
+обслуживает MSW.
+
+Поддержано: регистрация, вход (+ код), verify-email, refresh, logout / logout-all,
+сброс пароля, создание/обновление профиля, загрузка/удаление аватара.
 
 На dev/qa стендах те же переменные задаются при сборке Docker-образа (GitHub Environment variables).
