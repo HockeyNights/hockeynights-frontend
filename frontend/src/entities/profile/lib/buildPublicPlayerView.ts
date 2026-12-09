@@ -5,6 +5,7 @@
 import {
   canViewProfileByVisibility,
   normalizePrivacySettings,
+  type PrivacyViewerRelation,
   redactPlayerForViewer,
   resolveVisibleContacts,
   resolveVisibleFields,
@@ -16,7 +17,6 @@ import type {
   ParticipationRecord,
   PlayerListItem,
   PrivacySettings,
-  PrivacyViewerRelation,
   PublicPlayerView,
 } from '@/entities/profile/model'
 
