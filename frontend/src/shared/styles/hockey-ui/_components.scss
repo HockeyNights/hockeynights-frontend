@@ -78,7 +78,8 @@
   /* Заголовки с диакритикой не должны упираться в верхний край контента */
   .g-text_variant_header-1,
   .variable-font-header,
-  .hockey-player-card__passport-name {
+  .hockey-player-card__passport-name,
+  .hockey-player-card__name-line {
     position: relative;
     z-index: 1;
   }
@@ -486,6 +487,37 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.hockey-player-card__name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hockey-player-card__name-line .hockey-player-card__passport-name {
+  min-width: 0;
+}
+
+.hockey-player-card__edit {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--hockey-card-border);
+  border-radius: 8px;
+  background: var(--hockey-card-bg);
+  color: var(--g-color-text-primary);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--hockey-accent);
+    color: var(--hockey-accent);
+  }
 }
 
 .hockey-player-card__passport-name {

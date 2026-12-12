@@ -193,12 +193,30 @@
     gap: 6px;
   }
 
+  .hockey-player-card__name-line {
+    gap: 8px;
+  }
+
   .hockey-player-card__passport-name.g-text_variant_header-2 {
     margin: 0;
     padding: 0;
     font-size: 20px;
     line-height: 22px !important;
     letter-spacing: 0.6px;
+  }
+
+  .hockey-player-card__edit {
+    width: 28px;
+    height: 28px;
+    border-color: var(--hockey-ui-card-border);
+    border-radius: 8px;
+    background: var(--hockey-ui-card);
+    color: var(--hockey-ui-muted);
+
+    &:hover {
+      border-color: var(--hockey-ui-accent);
+      color: var(--hockey-ui-accent);
+    }
   }
 
   .hockey-player-card__passport-birth,
@@ -1236,8 +1254,13 @@
 
 /* ---------- Диалог «Редактирование профиля» ---------- */
 
+.g-dialog__modal.profile-hub__edit-dialog-modal:not(.g-modal_mobile) {
+  --g-modal-max-width: min(1180px, calc(100vw - 40px)) !important;
+  --g-modal-width: min(1180px, calc(100vw - 40px)) !important;
+}
+
 .g-dialog.profile-edit-dialog {
-  width: min(1180px, calc(100vw - 32px));
+  width: 100%;
   max-width: none;
   border-radius: var(--hockey-ui-card-radius);
   background: var(--hockey-ui-surface);
@@ -1498,4 +1521,56 @@
   --g-button-text-color: var(--hockey-ui-red);
   --g-button-text-color-hover: var(--hockey-ui-red);
   --g-button-border-color: color-mix(in srgb, var(--hockey-ui-red) 35%, transparent);
+}
+
+/* Десктоп: диалог целиком в окне, без внутреннего скролла. */
+@media (min-width: 901px) {
+  .g-dialog.profile-edit-dialog {
+    .g-dialog-header {
+      padding-block: 12px 4px;
+    }
+
+    .g-dialog-body {
+      padding-block: 4px 6px;
+    }
+
+    .g-dialog-footer {
+      padding: 8px 32px 12px;
+    }
+  }
+
+  .profile-edit {
+    gap: 12px;
+  }
+
+  .profile-edit__col {
+    gap: 12px;
+  }
+
+  .profile-edit__card {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .profile-edit__title {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .profile-edit__choice {
+    gap: 8px;
+  }
+
+  .profile-edit__choice-item--tile {
+    min-height: 52px;
+  }
+
+  .profile-edit__karma {
+    padding: 8px 10px;
+  }
+
+  .profile-edit__contacts {
+    gap: 8px;
+    padding: 10px 12px;
+  }
 }

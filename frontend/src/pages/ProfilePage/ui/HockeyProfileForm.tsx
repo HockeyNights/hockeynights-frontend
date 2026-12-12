@@ -195,6 +195,7 @@ function ProfileAboutSection({
   userRoles,
   onSaveProfile,
   onStartVerification,
+  onOpenEdit,
   onCloseEdit,
   isSaving,
   isVerifying,
@@ -207,6 +208,7 @@ function ProfileAboutSection({
   userRoles: UserRole[]
   onSaveProfile: (next: Partial<HockeyProfile>) => Promise<void>
   onStartVerification: () => void
+  onOpenEdit: () => void
   onCloseEdit: () => void
   isSaving: boolean
   isVerifying: boolean
@@ -314,7 +316,15 @@ function ProfileAboutSection({
         className="player-profile-layout__col"
         data-testid={testId('profile', 'profile-about-section', 'panel', 'grid')}
       >
-        <PlayerCard player={player} linkable={false} showFavorite={false} variant="profile" />
+        <PlayerCard
+          player={player}
+          linkable={false}
+          showFavorite={false}
+          variant="profile"
+          onEdit={onOpenEdit}
+          editExpanded={detailsOpen}
+          editControlsId={detailsPanelId}
+        />
         <PlayerPublicInfoSection
           player={player}
           contactsVisible={Boolean(ownerContacts)}
@@ -430,7 +440,7 @@ function ProfileAboutSection({
                 <div className="profile-edit__field">
                   <span className="profile-edit__label">Хват клюшки</span>
                   <div
-                    className="profile-edit__choice profile-edit__choice--2"
+                    className="profile-edit__choice profile-edit__choice--3"
                     role="group"
                     aria-label="Хват клюшки"
                     data-testid={testId('profile', 'profile-about-section', 'select', 'stick-hand')}
@@ -565,39 +575,48 @@ function ProfileAboutSection({
                     data-testid={testId('profile', 'profile-about-section', 'field', 'full-name')}
                   />
                 </div>
-                <div className="profile-edit__field">
-                  <label
-                    className="profile-edit__label"
-                    htmlFor={birthDateId}
-                    data-testid={testId(
-                      'profile',
-                      'profile-about-section',
-                      'text',
-                      'birth-date-label',
-                    )}
-                  >
-                    Дата рождения
-                  </label>
-                  <input
-                    id={birthDateId}
-                    type="date"
-                    className="profile-edit__native-input"
-                    value={form.birthDate ?? ''}
-                    onChange={(event) => updateField('birthDate', event.target.value || undefined)}
-                    data-testid={testId('profile', 'profile-about-section', 'field', 'birth-date')}
-                  />
-                </div>
-                <div className="profile-edit__field">
-                  <label className="profile-edit__label" htmlFor={`${fieldId}-city`}>
-                    Город проживания
-                  </label>
-                  <TextInput
-                    id={`${fieldId}-city`}
-                    size="l"
-                    value={form.city ?? ''}
-                    onUpdate={(v) => updateField('city', v)}
-                    data-testid={testId('profile', 'profile-about-section', 'field', 'city')}
-                  />
+                <div className="profile-edit__grid">
+                  <div className="profile-edit__field">
+                    <label
+                      className="profile-edit__label"
+                      htmlFor={birthDateId}
+                      data-testid={testId(
+                        'profile',
+                        'profile-about-section',
+                        'text',
+                        'birth-date-label',
+                      )}
+                    >
+                      Дата рождения
+                    </label>
+                    <input
+                      id={birthDateId}
+                      type="date"
+                      className="profile-edit__native-input"
+                      value={form.birthDate ?? ''}
+                      onChange={(event) =>
+                        updateField('birthDate', event.target.value || undefined)
+                      }
+                      data-testid={testId(
+                        'profile',
+                        'profile-about-section',
+                        'field',
+                        'birth-date',
+                      )}
+                    />
+                  </div>
+                  <div className="profile-edit__field">
+                    <label className="profile-edit__label" htmlFor={`${fieldId}-city`}>
+                      Город проживания
+                    </label>
+                    <TextInput
+                      id={`${fieldId}-city`}
+                      size="l"
+                      value={form.city ?? ''}
+                      onUpdate={(v) => updateField('city', v)}
+                      data-testid={testId('profile', 'profile-about-section', 'field', 'city')}
+                    />
+                  </div>
                 </div>
                 <div className="profile-edit__grid">
                   <div className="profile-edit__field">
@@ -659,7 +678,7 @@ function ProfileAboutSection({
                     size="l"
                     value={form.bio ?? ''}
                     onUpdate={(v) => updateField('bio', v)}
-                    minRows={3}
+                    minRows={2}
                     data-testid={testId('profile', 'profile-about-section', 'field', 'bio-input')}
                   />
                 </div>
@@ -1793,6 +1812,7 @@ function HockeyProfileHub({
           setDetailsOpen(false)
         }}
         onStartVerification={() => verifyMutation.mutate()}
+        onOpenEdit={() => setDetailsOpen(true)}
         onCloseEdit={() => setDetailsOpen(false)}
         isSaving={saveProfileMutation.isPending}
         isVerifying={verifyMutation.isPending}
@@ -1841,19 +1861,6 @@ function HockeyProfileHub({
           className="profile-hub__actions"
           data-testid={testId('profile', 'profile-about-section', 'panel', 'owner-actions')}
         >
-          <button
-            type="button"
-            className={`hockey-segmented__item profile-hub__action${detailsOpen ? ' is-active' : ''}`}
-            aria-expanded={detailsOpen}
-            aria-controls={detailsPanelId}
-            onClick={() => {
-              if (activeSection !== 'about') selectSection('about')
-              setDetailsOpen(true)
-            }}
-            data-testid={testId('profile', 'profile-about-section', 'btn', 'edit')}
-          >
-            Редактировать
-          </button>
           <Link
             to={`/players/${encodeURIComponent(profile.userId)}`}
             className="hockey-segmented__item profile-hub__action"
