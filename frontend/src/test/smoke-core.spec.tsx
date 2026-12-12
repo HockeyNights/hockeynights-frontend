@@ -367,7 +367,7 @@ describe('TASK-QA-01 UI smoke', () => {
     await waitFor(() => {
       expect(screen.getByTestId('profile-profile-hub-page')).toBeInTheDocument()
       expect(screen.getByTestId('profile-profile-about-section-panel-grid')).toBeInTheDocument()
-      expect(screen.getByTestId('profile-profile-about-section-btn-edit')).toBeInTheDocument()
+      expect(screen.getByTestId('players-player-card-btn-edit-user-001')).toBeInTheDocument()
     })
   })
 

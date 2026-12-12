@@ -167,14 +167,14 @@ describe('Own profile «О себе» как публичная композиц
       '/messenger?chatId=chat-2',
     )
 
-    const editBtn = screen.getByTestId('profile-profile-about-section-btn-edit')
+    const editBtn = screen.getByTestId('players-player-card-btn-edit-user-001')
     expect(editBtn).toHaveAttribute('aria-expanded', 'false')
     await user.click(editBtn)
 
     await waitFor(() => {
       expect(screen.getByTestId('profile-profile-about-section-card')).toBeInTheDocument()
     })
-    expect(screen.getByTestId('profile-profile-about-section-btn-edit')).toHaveAttribute(
+    expect(screen.getByTestId('players-player-card-btn-edit-user-001')).toHaveAttribute(
       'aria-expanded',
       'true',
     )
