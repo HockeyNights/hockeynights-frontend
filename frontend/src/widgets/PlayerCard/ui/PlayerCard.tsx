@@ -49,8 +49,6 @@ export interface PlayerCardProps {
   visibleFields?: Partial<Record<keyof ProfileFieldPrivacy, boolean>>
   /** Карандашик рядом с именем — свой профиль, открывает редактирование */
   onEdit?: () => void
-  editExpanded?: boolean
-  editControlsId?: string
 }
 
 function CardNav({
@@ -151,8 +149,6 @@ export function PlayerCard({
   variant = 'catalog',
   visibleFields,
   onEdit,
-  editExpanded,
-  editControlsId,
 }: PlayerCardProps) {
   const jerseyNumber = String(player.userId.replace(/\D/g, '').slice(-2) || '00').padStart(2, '0')
   const isProfile = variant === 'profile'
@@ -249,8 +245,7 @@ export function PlayerCard({
                     type="button"
                     className="hockey-player-card__edit"
                     aria-label="Редактировать данные"
-                    aria-expanded={editExpanded}
-                    aria-controls={editControlsId}
+                    aria-haspopup="dialog"
                     onClick={onEdit}
                     data-testid={testId('players', 'player-card', 'btn', 'edit', player.userId)}
                   >

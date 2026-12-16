@@ -168,15 +168,17 @@ describe('Own profile «О себе» как публичная композиц
     )
 
     const editBtn = screen.getByTestId('players-player-card-btn-edit-user-001')
-    expect(editBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(editBtn).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(editBtn).not.toHaveAttribute('aria-expanded')
+    expect(editBtn).not.toHaveAttribute('aria-controls')
     await user.click(editBtn)
 
     await waitFor(() => {
       expect(screen.getByTestId('profile-profile-about-section-card')).toBeInTheDocument()
     })
     expect(screen.getByTestId('players-player-card-btn-edit-user-001')).toHaveAttribute(
-      'aria-expanded',
-      'true',
+      'aria-haspopup',
+      'dialog',
     )
     // Секции остаются видимыми при открытом редактировании
     expect(screen.getByTestId('profile-profile-about-section-card-history')).toBeInTheDocument()

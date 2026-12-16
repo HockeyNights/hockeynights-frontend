@@ -201,7 +201,6 @@ function ProfileAboutSection({
   isVerifying,
   saveError,
   detailsOpen,
-  detailsPanelId,
 }: {
   profile: HockeyProfile
   settings: ProfileSettings
@@ -214,7 +213,6 @@ function ProfileAboutSection({
   isVerifying: boolean
   saveError?: unknown
   detailsOpen: boolean
-  detailsPanelId: string
 }) {
   const birthDateId = useId()
   const fieldId = useId()
@@ -322,8 +320,6 @@ function ProfileAboutSection({
           showFavorite={false}
           variant="profile"
           onEdit={onOpenEdit}
-          editExpanded={detailsOpen}
-          editControlsId={detailsPanelId}
         />
         <PlayerPublicInfoSection
           player={player}
@@ -350,7 +346,7 @@ function ProfileAboutSection({
           data-testid={testId('profile', 'profile-about-section', 'text', 'title')}
         />
         <Dialog.Body>
-          <div id={detailsPanelId} className="profile-edit">
+          <div className="profile-edit">
             <div className="profile-edit__col">
               <section className="profile-edit__card">
                 <p className="profile-edit__title">Фото профиля</p>
@@ -1745,7 +1741,6 @@ function HockeyProfileHub({
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const [detailsOpen, setDetailsOpen] = useState(false)
-  const detailsPanelId = useId()
   const sectionParam = searchParams.get('section')
   const activeSection = resolveProfileHubSection(sectionParam)
 
@@ -1818,7 +1813,6 @@ function HockeyProfileHub({
         isVerifying={verifyMutation.isPending}
         saveError={saveProfileMutation.error}
         detailsOpen={detailsOpen}
-        detailsPanelId={detailsPanelId}
       />
     ) : activeSection === 'favorites' ? (
       <ProfileFavoritesSection />

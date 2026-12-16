@@ -1254,9 +1254,11 @@
 
 /* ---------- Диалог «Редактирование профиля» ---------- */
 
-.g-dialog__modal.profile-hub__edit-dialog-modal:not(.g-modal_mobile) {
-  --g-modal-max-width: min(1180px, calc(100vw - 40px)) !important;
-  --g-modal-width: min(1180px, calc(100vw - 40px)) !important;
+@media (min-width: 721px) {
+  .g-dialog__modal.profile-hub__edit-dialog-modal:not(.g-modal_mobile):has(.profile-edit-dialog) {
+    --g-modal-max-width: min(1180px, calc(100vw - 40px));
+    --g-modal-width: min(1180px, calc(100vw - 40px));
+  }
 }
 
 .g-dialog.profile-edit-dialog {
@@ -1523,7 +1525,7 @@
   --g-button-border-color: color-mix(in srgb, var(--hockey-ui-red) 35%, transparent);
 }
 
-/* Десктоп: диалог целиком в окне, без внутреннего скролла. */
+/* Десктоп: плотнее отступы. Скролл тела остаётся на низком окне и длинном «О себе». */
 @media (min-width: 901px) {
   .g-dialog.profile-edit-dialog {
     .g-dialog-header {

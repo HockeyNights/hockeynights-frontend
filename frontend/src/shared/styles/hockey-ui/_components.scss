@@ -498,9 +498,15 @@
 
 .hockey-player-card__name-line .hockey-player-card__passport-name {
   min-width: 0;
+  /* Строка уже выше оверлея карточки. Свой слой у имени кладёт глифы поверх карандаша. */
+  position: static;
+  z-index: auto;
+  overflow-wrap: anywhere;
 }
 
 .hockey-player-card__edit {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
