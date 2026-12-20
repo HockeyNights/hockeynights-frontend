@@ -6,7 +6,8 @@
  * HOCFRONT-23 — verified badge
  */
 
-import {Text} from '@gravity-ui/uikit'
+import {Pencil} from '@gravity-ui/icons'
+import {Icon, Text} from '@gravity-ui/uikit'
 import type {ReactNode} from 'react'
 import {Link} from 'react-router'
 
@@ -46,6 +47,8 @@ export interface PlayerCardProps {
   variant?: 'catalog' | 'profile'
   /** Приватность полей (если не задано — показывать всё) */
   visibleFields?: Partial<Record<keyof ProfileFieldPrivacy, boolean>>
+  /** Карандашик рядом с именем — свой профиль, открывает редактирование */
+  onEdit?: () => void
 }
 
 function CardNav({
@@ -145,6 +148,7 @@ export function PlayerCard({
   showFavorite = true,
   variant = 'catalog',
   visibleFields,
+  onEdit,
 }: PlayerCardProps) {
   const jerseyNumber = String(player.userId.replace(/\D/g, '').slice(-2) || '00').padStart(2, '0')
   const isProfile = variant === 'profile'
@@ -228,13 +232,27 @@ export function PlayerCard({
                 )}
               </div>
 
-              <Text
-                variant="header-2"
-                className="hockey-player-card__passport-name"
-                data-testid={testId('players', 'player-card', 'text', 'name', player.userId)}
-              >
-                {player.displayName}
-              </Text>
+              <div className="hockey-player-card__name-line">
+                <Text
+                  variant="header-2"
+                  className="hockey-player-card__passport-name"
+                  data-testid={testId('players', 'player-card', 'text', 'name', player.userId)}
+                >
+                  {player.displayName}
+                </Text>
+                {onEdit ? (
+                  <button
+                    type="button"
+                    className="hockey-player-card__edit"
+                    aria-label="Редактировать данные"
+                    aria-haspopup="dialog"
+                    onClick={onEdit}
+                    data-testid={testId('players', 'player-card', 'btn', 'edit', player.userId)}
+                  >
+                    <Icon data={Pencil} size={16} />
+                  </button>
+                ) : null}
+              </div>
 
               {birthMeta ? (
                 <Text
