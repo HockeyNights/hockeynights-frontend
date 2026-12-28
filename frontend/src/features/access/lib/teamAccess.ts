@@ -66,14 +66,29 @@ export function resolveTeamPermissions(
   const isCaptain = sessionRoles.includes('captain')
   const isCoach = sessionRoles.includes('coach')
   const isOrganizer = hasTrainingOrganizerRole(sessionRoles)
+  const isTeamManager =
+    (sessionRoles.includes('team_owner') && teamRole === 'owner') ||
+    (sessionRoles.includes('team_admin') && teamRole === 'team_admin')
   const rank = teamRank(teamRole)
 
-  const canManageRoster = isAdmin || isClubAdmin || (isCaptain && rank >= TEAM_ROLE_RANK.team_admin)
-  const canManageRoles = canManageRoster
+  const canManageRoster =
+    isAdmin ||
+    isClubAdmin ||
+    isTeamManager ||
+    (isCaptain && rank >= TEAM_ROLE_RANK.team_admin) ||
+    (isCoach && rank >= TEAM_ROLE_RANK.coach)
+  const canManageRoles =
+    isAdmin || isClubAdmin || isTeamManager || (isCaptain && rank >= TEAM_ROLE_RANK.team_admin)
   const canCreateChannel =
-    isAdmin || isClubAdmin || ((isCaptain || isOrganizer) && rank >= TEAM_ROLE_RANK.captain)
+    isAdmin ||
+    isClubAdmin ||
+    isTeamManager ||
+    ((isCaptain || isOrganizer) && rank >= TEAM_ROLE_RANK.captain)
   const canCreateChat =
-    isAdmin || isClubAdmin || ((isCoach || isCaptain) && rank >= TEAM_ROLE_RANK.coach)
+    isAdmin ||
+    isClubAdmin ||
+    isTeamManager ||
+    ((isCoach || isCaptain) && rank >= TEAM_ROLE_RANK.coach)
   const canEditLineup = canCreateChat
   const canCreateTeam = isAdmin || isClubAdmin || isCaptain || isOrganizer
 

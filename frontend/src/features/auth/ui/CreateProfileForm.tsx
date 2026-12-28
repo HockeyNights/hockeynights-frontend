@@ -8,6 +8,7 @@ import {type FormEvent, useState} from 'react'
 
 import type {PlayerPosition} from '@/entities/common'
 import {createMyProfile, type HockeyProfile} from '@/entities/profile'
+import {registrationNameToProfileName} from '@/features/auth/lib/registrationValidation'
 import {AuthField} from '@/features/auth/ui/AuthField'
 import {playerIndexFromSkillLevel} from '@/shared/lib/profileIdentity'
 import {testId} from '@/shared/testing/testId'
@@ -41,7 +42,7 @@ const GRIP_OPTIONS: Array<{value: NonNullable<HockeyProfile['stickHand']>; label
 
 export function CreateProfileForm({seedName = '', onSuccess}: CreateProfileFormProps) {
   const [values, setValues] = useState<FormState>({
-    fullName: seedName,
+    fullName: registrationNameToProfileName(seedName),
     city: '',
     birthDate: '',
     position: 'forward',
@@ -68,7 +69,7 @@ export function CreateProfileForm({seedName = '', onSuccess}: CreateProfileFormP
 
   function handleSubmit(event?: FormEvent) {
     event?.preventDefault()
-    if (values.fullName.trim().length < 2) {
+    if (values.fullName.trim().split(/\s+/).filter(Boolean).length < 2) {
       setError('Укажите имя и фамилию')
       return
     }

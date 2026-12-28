@@ -84,7 +84,7 @@ describe('AuthPage login', () => {
     const user = userEvent.setup()
     renderWithProviders(<AuthPage />, {routerProps: {initialEntries: ['/register']}})
 
-    await user.type(screen.getByLabelText('Имя'), 'Локальный Игрок')
+    await user.type(screen.getByLabelText('Имя и фамилия'), 'Локальный Игрок')
     await user.type(screen.getByLabelText('Email'), 'local@hockey.local')
     await user.type(screen.getByLabelText('Пароль'), 'secret12')
     await user.type(screen.getByLabelText('Подтверждение пароля'), 'secret12')
@@ -124,7 +124,7 @@ describe('AuthPage register', () => {
   it('shows registration form on /register route', () => {
     renderWithProviders(<AuthPage />, {routerProps: {initialEntries: ['/register']}})
     expect(screen.getByText('Создать аккаунт')).toBeInTheDocument()
-    expect(screen.getByLabelText('Имя')).toBeInTheDocument()
+    expect(screen.getByLabelText('Имя и фамилия')).toBeInTheDocument()
     expect(screen.getByLabelText('Подтверждение пароля')).toBeInTheDocument()
     expect(screen.getByTestId('auth-register-text-local-memory')).toBeInTheDocument()
   })
@@ -144,7 +144,7 @@ describe('AuthPage register', () => {
     const user = userEvent.setup()
     renderWithProviders(<AuthPage />, {routerProps: {initialEntries: ['/register']}})
 
-    await user.type(screen.getByLabelText('Имя'), 'Новый Игрок')
+    await user.type(screen.getByLabelText('Имя и фамилия'), 'Новый Игрок')
     await user.type(screen.getByLabelText('Email'), 'new@hockey.local')
     await user.type(screen.getByLabelText('Пароль'), 'secret12')
     await user.type(screen.getByLabelText('Подтверждение пароля'), 'secret12')
@@ -164,7 +164,7 @@ describe('AuthPage register', () => {
 
     expect(screen.getByTestId('auth-register-link-terms')).toHaveAttribute('href', '/terms')
 
-    await user.type(screen.getByLabelText('Имя'), 'Читатель Условий')
+    await user.type(screen.getByLabelText('Имя и фамилия'), 'Читатель Условий')
     await user.type(screen.getByLabelText('Email'), 'terms@hockey.local')
     await user.type(screen.getByLabelText('Пароль'), 'secret12')
     await user.type(screen.getByLabelText('Подтверждение пароля'), 'secret12')
@@ -206,7 +206,7 @@ describe('AuthPage register', () => {
     const user = userEvent.setup()
     renderWithProviders(<AuthPage />, {routerProps: {initialEntries: ['/register']}})
 
-    await user.type(screen.getByLabelText('Имя'), 'Дубликат')
+    await user.type(screen.getByLabelText('Имя и фамилия'), 'Дубликат Игрок')
     await user.type(screen.getByLabelText('Email'), DEMO_EMAIL)
     await user.type(screen.getByLabelText('Пароль'), 'secret12')
     await user.type(screen.getByLabelText('Подтверждение пароля'), 'secret12')

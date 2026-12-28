@@ -11,6 +11,8 @@ export type UserRole =
   | 'organizer' // SPEC-FR-1.3.4 — legacy alias для training_organizer
   | 'training_organizer' // CEO EPIC-08 / TASK-01-03
   | 'coach' // SPEC-FR-1.3.6
+  | 'team_owner'
+  | 'team_admin'
   | 'club_admin' // HOCFRONT-25 / EPIC-06
   | 'admin' // SPEC-FR-1.3.5
 

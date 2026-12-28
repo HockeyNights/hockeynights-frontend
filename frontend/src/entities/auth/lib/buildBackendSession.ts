@@ -2,6 +2,7 @@
  * Собирает Session UI из Account + Profile backend API.
  */
 
+import type {BackendAccess} from '@/entities/auth/lib/fetchBackendAccess'
 import type {ApiAccount} from '@/entities/auth/model/types/backendAuthTypes'
 import type {HockeyProfile} from '@/entities/profile'
 import type {Session} from '@/entities/user'
@@ -9,15 +10,19 @@ import type {Session} from '@/entities/user'
 export function buildBackendSession(params: {
   account: ApiAccount
   profile: HockeyProfile | null
+  access?: BackendAccess
 }): Session {
-  const {account, profile} = params
+  const {account, profile, access} = params
+  const roles = [...(access?.roles ?? ['player' as const])]
+  if (profile?.position === 'goalie' && roles.includes('player')) roles.push('goalie')
   const displayName = profile?.fullName?.trim() || account.email.split('@')[0] || account.email
 
   return {
     user: {
       id: account.id,
       displayName,
-      roles: profile?.position === 'goalie' ? ['player', 'goalie'] : ['player'],
+      roles,
+      partnerMemberships: access?.memberships,
       avatarUrl: profile?.avatarUrl,
       city: profile?.city ?? '',
       createdAt: account.createdAt,

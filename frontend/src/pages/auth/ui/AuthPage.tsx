@@ -231,6 +231,7 @@ export function AuthPage({isSwitching = false}: AuthPageProps) {
           <EmailVerificationForm
             email={verifyEmail}
             maskedEmail={verifyMaskedEmail}
+            displayName={verifyPurpose === 'register' ? seedDisplayName : undefined}
             purpose={verifyPurpose}
             onSuccess={handleVerifySuccess}
             onCodeAccepted={handleResetCodeAccepted}

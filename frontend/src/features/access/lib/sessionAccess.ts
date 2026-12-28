@@ -14,6 +14,8 @@ export function isPlayerOnlySession(roles: UserRole[]): boolean {
     roles.includes('club_admin') ||
     roles.includes('captain') ||
     roles.includes('coach') ||
+    roles.includes('team_owner') ||
+    roles.includes('team_admin') ||
     hasTrainingOrganizerRole(roles)
   ) {
     return false

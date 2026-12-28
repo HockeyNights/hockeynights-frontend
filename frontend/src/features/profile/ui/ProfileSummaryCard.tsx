@@ -26,6 +26,8 @@ const ROLE_LABELS: Record<UserRole, string> = {
   organizer: 'Организатор',
   training_organizer: 'Организатор тренировок',
   coach: 'Тренер',
+  team_owner: 'Владелец команды',
+  team_admin: 'Администратор команды',
   club_admin: 'Админ клуба',
   admin: 'Админ',
 }

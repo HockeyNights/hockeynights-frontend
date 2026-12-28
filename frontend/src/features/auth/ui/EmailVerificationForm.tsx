@@ -22,6 +22,7 @@ export interface EmailVerificationFormProps {
   email: string
   purpose?: EmailVerificationPurpose
   maskedEmail?: string
+  displayName?: string
   onSuccess: () => void
   /** Для reset в mock-режиме — сразу дальше; в backend ждём отдельную форму пароля */
   onCodeAccepted?: (code: string) => void
@@ -44,6 +45,7 @@ export function EmailVerificationForm({
   email,
   purpose = 'register',
   maskedEmail,
+  displayName,
   onSuccess,
   onCodeAccepted,
 }: EmailVerificationFormProps) {
@@ -66,7 +68,7 @@ export function EmailVerificationForm({
         await backendVerifyLoginCode({email, code: otp})
         return
       }
-      await backendVerifyEmail({email, code: otp})
+      await backendVerifyEmail({email, code: otp, displayName})
     },
     onSuccess: () => {
       setError(null)

@@ -112,7 +112,7 @@ export function RegisterForm({onSuccess}: RegisterFormProps) {
         data-testid={testId('auth', 'register', 'panel', 'fields')}
       >
         <AuthField
-          label="Имя"
+          label="Имя и фамилия"
           fieldId="auth-register-display-name"
           autoComplete="name"
           placeholder="Алексей Смирнов"

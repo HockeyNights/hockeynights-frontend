@@ -84,7 +84,7 @@ export async function backendLogin(payload: {
 }
 
 export async function backendVerifyEmail(
-  payload: ApiVerifyEmailRequest,
+  payload: ApiVerifyEmailRequest & {displayName?: string},
 ): Promise<ApiVerifyEmailResponse> {
   const response = await wrap(
     authApiRequest<ApiVerifyEmailResponse>('/auth/verify-email', {

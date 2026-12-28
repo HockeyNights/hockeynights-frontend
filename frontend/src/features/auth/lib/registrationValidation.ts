@@ -17,6 +17,14 @@ export interface ValidateRegisterFormOptions {
   requireDisplayName?: boolean
 }
 
+// Registration uses first name, last name, then an optional middle name.
+// The profile form uses last name, first name, then middle name.
+export function registrationNameToProfileName(value: string): string {
+  const parts = value.trim().split(/\s+/).filter(Boolean)
+  if (parts.length < 2) return parts.join(' ')
+  return [parts[1], parts[0], ...parts.slice(2)].join(' ')
+}
+
 function validateRegisterCore(
   displayName: string,
   email: string,

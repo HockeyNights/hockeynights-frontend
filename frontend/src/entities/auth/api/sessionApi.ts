@@ -13,6 +13,7 @@ import {
   buildBackendSession,
   emptyUnauthenticatedSession,
 } from '@/entities/auth/lib/buildBackendSession'
+import {fetchBackendAccess} from '@/entities/auth/lib/fetchBackendAccess'
 import type {AuthLoginResponse, SelectPersonaPayload} from '@/entities/auth/model'
 import {backendFetchMyProfile} from '@/entities/profile/api/backendProfileApi'
 import type {OnboardingPayload, Session} from '@/entities/user'
@@ -107,7 +108,8 @@ async function fetchBackendSession(): Promise<Session> {
         throw error
       }
     }
-    return buildBackendSession({account: me.account, profile})
+    const access = profile ? await fetchBackendAccess(me.account.id) : undefined
+    return buildBackendSession({account: me.account, profile, access})
   } catch (error) {
     // 401 после неудачного refresh уже чистит токены в client
     if (!hasAuthTokens()) {
