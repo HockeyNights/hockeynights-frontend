@@ -24,6 +24,19 @@ function compile(path: string): RegExp {
 }
 
 export const PUBLIC_API_ROUTES: PublicApiRoute[] = [
+  // Ice Radar is available through the content service.
+  {
+    method: 'GET',
+    path: '/radar/recommendations',
+    operationId: 'ContentService_ListRadarRecommendations',
+    pattern: compile('/radar/recommendations'),
+  },
+  {
+    method: 'PATCH',
+    path: '/radar/recommendations/{recommendationId}',
+    operationId: 'ContentService_PatchRadarRecommendation',
+    pattern: compile('/radar/recommendations/{recommendationId}'),
+  },
   {
     method: 'POST',
     path: '/admin/arenas',
