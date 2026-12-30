@@ -69,6 +69,19 @@ export function endOfWeekSunday(date: Date): Date {
   return end
 }
 
+/** The visible month grid contains at most six weeks. */
+export function calendarQueryWindow(
+  state: CalendarUiState,
+  now = new Date(),
+): {from: string; to: string} {
+  const anchor = state.range === 'today' ? now : (parseDateKey(state.date) ?? now)
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
+  const start = startOfWeekMonday(first)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 42)
+  return {from: start.toISOString(), to: end.toISOString()}
+}
+
 export function defaultLensFromRoles(roles: string[], personaId?: string): CalendarLens {
   if (personaId === 'goalie' || roles.includes('goalie')) return 'goalie'
   if (

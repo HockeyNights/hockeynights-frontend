@@ -11,8 +11,20 @@ import {
   serializeCalendarState,
   startOfWeekMonday,
 } from '@/features/calendar'
+import {calendarQueryWindow} from '@/features/calendar/lib/calendarState'
 
 describe('calendarState', () => {
+  it('requests the complete visible month within the server window limit', () => {
+    const window = calendarQueryWindow({...DEFAULT_CALENDAR_STATE, date: '2026-08-15'})
+    const start = new Date(window.from)
+    const end = new Date(window.to)
+    expect(start.getDay()).toBe(1)
+    expect(start.getMonth()).toBe(6)
+    expect(start.getDate()).toBe(27)
+    expect(end.getTime()).toBeGreaterThan(start.getTime())
+    expect(end.getTime() - start.getTime()).toBeLessThan(92 * 24 * 60 * 60 * 1000)
+  })
+
   it('parses and serializes round-trip', () => {
     const params = new URLSearchParams(
       'view=agenda&date=2026-08-15&scope=team&scopeId=team-001&type=training&mine=1&needsGoalie=1&range=week&lens=goalie',
