@@ -19,9 +19,9 @@ describe('Public API routes', () => {
     expect(isPublicApiRoute('POST', '/admin/arenas')).toBe(true)
   })
 
-  it('оставляет на mock пути, которых нет в Swagger', () => {
-    expect(isPublicApiRoute('GET', '/radar/recommendations')).toBe(false)
-    expect(isPublicApiRoute('PATCH', '/radar/recommendations/rec-1')).toBe(false)
+  it('направляет Ice Radar в backend и оставляет неизвестные пути на mock', () => {
+    expect(isPublicApiRoute('GET', '/radar/recommendations')).toBe(true)
+    expect(isPublicApiRoute('PATCH', '/radar/recommendations/rec-1')).toBe(true)
     expect(isPublicApiRoute('POST', '/teams/team-1')).toBe(false)
   })
 
