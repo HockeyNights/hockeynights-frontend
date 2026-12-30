@@ -77,7 +77,15 @@ export function CalendarShell({
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ['calendar-shell', state.scope, state.scopeId, state.type, state.status],
+    queryKey: [
+      'calendar-shell',
+      state.scope,
+      state.scopeId,
+      state.type,
+      state.status,
+      state.date,
+      state.range,
+    ],
     queryFn: () => loadCalendarEvents(state),
   })
 

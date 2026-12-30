@@ -10,6 +10,7 @@ import {fetchTeamCalendarEvents} from '@/entities/team'
 import {eventNeedsGoalie} from '@/features/events'
 
 import {
+  calendarQueryWindow,
   type CalendarUiState,
   endOfWeekSunday,
   localDateKey,
@@ -34,6 +35,7 @@ export async function loadCalendarEvents(state: CalendarUiState): Promise<GameEv
   }
 
   return fetchCalendar({
+    ...calendarQueryWindow(state),
     type: (state.type || undefined) as EventType | undefined,
     attendanceStatus: (state.status || undefined) as AttendanceStatus | undefined,
   })

@@ -52,8 +52,10 @@ export async function updateEvent(
  * @spec SPEC-FR-4.2.1 - Календарь пользователя
  * @spec SPEC-FR-4.2.2 - Фильтры календаря
  */
-export async function fetchCalendar(filters: CalendarFilters = {}): Promise<GameEvent[]> {
-  const params = new URLSearchParams()
+export async function fetchCalendar(
+  filters: CalendarFilters & {from: string; to: string},
+): Promise<GameEvent[]> {
+  const params = new URLSearchParams({from: filters.from, to: filters.to})
   if (filters.type) params.set('type', filters.type)
   if (filters.attendanceStatus) params.set('attendanceStatus', filters.attendanceStatus)
   const query = params.toString()
